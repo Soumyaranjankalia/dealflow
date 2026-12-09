@@ -1,0 +1,825 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="DealFlow">
+    <title>DealFlow Tracker</title>
+
+    <!-- Custom iPhone & Android App Icon -->
+    <link rel="apple-touch-icon" sizes="180x180" href="logo.png">
+    <link rel="icon" type="image/png" href="logo.png">
+
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+      :root {
+        --bg-page: #fdfaf6;
+        --bg-hero: linear-gradient(180deg, #ffefe0 0%, #fdfaf6 100%);
+        --bg-card: #ffffff;
+        --bg-input: #f9fafb;
+        --border-color: #f0e6dc;
+        --text-main: #1f1916;
+        --text-muted: #6e6259;
+        --accent: #ff7a00;
+        --accent-hover: #e56b00;
+        --accent-soft: #fff2e6;
+        --shadow-card: 0 12px 32px rgba(255, 122, 0, 0.07), 0 2px 6px rgba(0, 0, 0, 0.03);
+        --shadow-pill: 0 4px 12px rgba(0, 0, 0, 0.06);
+      }
+
+      body.dark {
+        --bg-page: #121110;
+        --bg-hero: linear-gradient(180deg, #261a10 0%, #121110 100%);
+        --bg-card: #1c1a18;
+        --bg-input: #252220;
+        --border-color: #2f2a26;
+        --text-main: #f5f2ef;
+        --text-muted: #a3988f;
+        --accent: #ff8514;
+        --accent-hover: #ff9838;
+        --accent-soft: #2e2014;
+        --shadow-card: 0 12px 32px rgba(0, 0, 0, 0.45);
+        --shadow-pill: 0 4px 12px rgba(0, 0, 0, 0.35);
+      }
+
+      * { box-sizing: border-box; margin: 0; padding: 0; }
+      body {
+        font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+        background-color: var(--bg-page);
+        color: var(--text-main);
+        min-height: 100vh;
+        transition: background-color 0.25s ease, color 0.25s ease;
+      }
+
+      .topbar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        max-width: 1060px;
+        margin: 0 auto;
+        padding: 18px 24px;
+      }
+      .brand { display: flex; align-items: center; gap: 10px; cursor: pointer; text-decoration: none; }
+      .brand-icon {
+        width: 34px; height: 34px; background: var(--accent); border-radius: 9px;
+        display: flex; align-items: center; justify-content: center; color: #fff; font-size: 17px;
+        box-shadow: 0 4px 10px rgba(255, 122, 0, 0.3);
+      }
+      .brand-name { font-weight: 800; font-size: 18px; color: var(--accent); letter-spacing: -0.3px; }
+      .theme-btn {
+        background: var(--bg-card); color: var(--text-main); border: 1px solid var(--border-color);
+        padding: 8px 16px; border-radius: 999px; font-family: inherit; font-size: 13px;
+        font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 6px;
+        box-shadow: var(--shadow-pill);
+      }
+
+      .hero-wrap {
+        background: var(--bg-hero); border-bottom: 1px solid var(--border-color);
+        padding: 20px 24px 44px; text-align: center;
+      }
+      .hero-badge {
+        width: 44px; height: 44px; background: var(--accent); color: #fff; border-radius: 12px;
+        display: inline-flex; align-items: center; justify-content: center; font-size: 20px;
+        margin-bottom: 14px; box-shadow: 0 6px 16px rgba(255, 122, 0, 0.28);
+      }
+      .hero-title { font-size: 26px; font-weight: 800; letter-spacing: -0.5px; margin-bottom: 6px; }
+      .hero-sub { font-size: 14px; color: var(--text-muted); }
+
+      .main { max-width: 960px; margin: 0 auto; padding: 36px 20px 60px; }
+
+      .portal-grid {
+        display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+        gap: 24px; max-width: 760px; margin: 0 auto;
+      }
+      .portal-card {
+        background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 20px;
+        padding: 36px 28px; text-align: center; box-shadow: var(--shadow-card);
+        transition: transform 0.2s ease; display: flex; flex-direction: column; align-items: center;
+      }
+      .portal-card:hover { transform: translateY(-4px); }
+      .card-icon {
+        width: 54px; height: 54px; background: var(--accent); color: #fff; border-radius: 14px;
+        display: flex; align-items: center; justify-content: center; font-size: 24px;
+        margin-bottom: 18px; box-shadow: 0 8px 18px rgba(255, 122, 0, 0.25);
+      }
+      .portal-card h2 { font-size: 19px; font-weight: 800; margin-bottom: 10px; }
+      .portal-card p { font-size: 13.5px; color: var(--text-muted); line-height: 1.55; margin-bottom: 24px; max-width: 260px; }
+      .cta-btn {
+        background: var(--accent); color: #fff; border: none; padding: 12px 26px;
+        border-radius: 10px; font-family: inherit; font-size: 14px; font-weight: 700;
+        cursor: pointer; width: 100%; max-width: 230px; box-shadow: 0 4px 12px rgba(255, 122, 0, 0.28);
+      }
+      .cta-btn:hover { background: var(--accent-hover); }
+
+      .reminder-strip {
+        max-width: 760px; margin: 26px auto 0; background: var(--bg-card);
+        border: 1px solid #ffd5b0; border-left: 5px solid var(--accent); border-radius: 14px;
+        padding: 16px 20px; display: flex; justify-content: space-between; align-items: center;
+        flex-wrap: wrap; gap: 12px; box-shadow: var(--shadow-card);
+      }
+      body.dark .reminder-strip { border-color: #4a3019; }
+
+      .sub-nav { display: flex; justify-content: space-between; align-items: center; margin-bottom: 22px; flex-wrap: wrap; gap: 12px; }
+      .back-btn {
+        background: var(--bg-card); color: var(--text-main); border: 1px solid var(--border-color);
+        padding: 9px 16px; border-radius: 10px; font-family: inherit; font-size: 13px; font-weight: 700; cursor: pointer;
+      }
+      .back-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+      .panel {
+        background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 20px;
+        padding: 28px; box-shadow: var(--shadow-card); max-width: 720px; margin: 0 auto;
+      }
+      .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-top: 18px; }
+      label { display: block; font-size: 12px; font-weight: 700; color: var(--text-muted); margin-bottom: 6px; }
+      input, select {
+        width: 100%; padding: 11px 13px; border: 1px solid var(--border-color);
+        background: var(--bg-input); color: var(--text-main); border-radius: 10px;
+        font-family: inherit; font-size: 16px; outline: none;
+      }
+      input:focus, select:focus { border-color: var(--accent); }
+
+      .period-bar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
+      .seg-control { display: inline-flex; background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 999px; padding: 3px; box-shadow: var(--shadow-pill); }
+      .seg-btn { border: none; background: transparent; color: var(--text-muted); padding: 6px 14px; border-radius: 999px; font-family: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer; }
+      .seg-btn.active { background: var(--accent); color: #fff; }
+
+      .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 12px; margin-bottom: 20px; }
+      .stat-box { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 16px; padding: 15px; box-shadow: var(--shadow-card); }
+      .stat-box small { font-size: 11px; font-weight: 700; text-transform: uppercase; color: var(--text-muted); }
+      .stat-box h3 { font-size: 20px; font-weight: 800; margin-top: 6px; }
+      .c-orange { color: var(--accent); }
+      .c-green { color: #16a34a; }
+      .c-red { color: #dc2626; }
+      .c-purple { color: #7e22ce; }
+
+      .search-row { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+      @media (max-width: 680px) { .search-row { grid-template-columns: 1fr; } }
+      .agency-banner {
+        background: var(--accent-soft); border: 1px solid var(--accent); border-radius: 12px;
+        padding: 11px 16px; margin-bottom: 14px; display: flex; justify-content: space-between;
+        align-items: center; flex-wrap: wrap; gap: 8px; font-size: 13px;
+      }
+
+      .filters { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+      .pill { background: var(--bg-card); color: var(--text-muted); border: 1px solid var(--border-color); padding: 7px 14px; border-radius: 999px; font-family: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer; }
+      .pill.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+      .order-card { background: var(--bg-card); border: 1px solid var(--border-color); border-left: 5px solid #cbd5e1; border-radius: 16px; padding: 18px; margin-bottom: 14px; box-shadow: var(--shadow-card); }
+      .b-urgent { border-left-color: #dc2626; }
+      .b-soon { border-left-color: var(--accent); }
+      .b-done { border-left-color: #16a34a; }
+
+      .order-top { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 10px; }
+      .order-title { font-size: 16px; font-weight: 800; display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+      .plat-tag { background: var(--bg-input); border: 1px solid var(--border-color); color: var(--text-main); font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 6px; }
+      .order-link { color: var(--accent); font-size: 13px; text-decoration: none; font-weight: 700; }
+      .live-link { color: #2563eb; font-size: 12.5px; text-decoration: none; font-weight: 700; }
+      .order-meta { font-size: 13px; color: var(--text-muted); margin-top: 6px; line-height: 1.65; }
+      .order-meta b { color: var(--text-main); }
+
+      .progress-strip { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
+      .badge { display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 700; }
+      .bg-red { background: #fee2e2; color: #b91c1c; }
+      .bg-orange { background: var(--accent-soft); color: var(--accent); }
+      .bg-green { background: #dcfce7; color: #15803d; }
+      .bg-blue { background: #dbeafe; color: #1d4ed8; }
+      .bg-purple { background: #f3e8ff; color: #7e22ce; }
+      .bg-gray { background: var(--bg-input); color: var(--text-muted); }
+
+      .wa-btn { display: inline-flex; align-items: center; gap: 4px; background: #dcfce7; color: #15803d; padding: 2px 9px; border-radius: 6px; font-size: 12px; font-weight: 700; text-decoration: none; }
+
+      .card-actions { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border-color); display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+      .act-btn { padding: 7px 12px; border-radius: 8px; border: none; font-family: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer; }
+      .act-review { background: var(--accent-soft); color: var(--accent); }
+      .act-live { background: #dbeafe; color: #1d4ed8; }
+      .act-form { background: #f3e8ff; color: #7e22ce; }
+      .act-refund { background: #dcfce7; color: #15803d; }
+      .act-edit { background: var(--bg-input); color: var(--text-main); border: 1px solid var(--border-color); }
+      .act-del { background: #fee2e2; color: #b91c1c; margin-left: auto; }
+
+      .modal-backdrop { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.55); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 1000; }
+      .modal-card { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 18px; padding: 24px; width: 100%; max-width: 440px; box-shadow: 0 20px 40px rgba(0, 0, 0, 0.25); }
+      .hidden { display: none !important; }
+    </style>
+  </head>
+  <body>
+    <div class="hero-wrap">
+      <div class="topbar">
+        <div class="brand" onclick="switchView('home')">
+          <div class="brand-icon">⚡</div>
+          <span class="brand-name">DealFlow Tracker</span>
+        </div>
+        <button class="theme-btn" onclick="toggleTheme()" id="themeBtn">🌙 Dark Mode</button>
+      </div>
+
+      <div style="margin-top: 14px;">
+        <div class="hero-badge">📦</div>
+        <h1 class="hero-title">Order & Refund Management Portal</h1>
+        <p class="hero-sub">Track purchases, review deadlines, and agency refunds in one clean workspace</p>
+      </div>
+    </div>
+
+    <div class="main">
+      <!-- VIEW 1: PORTAL HOME -->
+      <div id="view-home">
+        <div class="portal-grid">
+          <div class="portal-card">
+            <div class="card-icon">🛍️</div>
+            <h2>Purchase Form</h2>
+            <p>Log a new product purchase with Platform, Order ID, refund amount, deadline, and agency contact.</p>
+            <button class="cta-btn" onclick="openNewForm()">Open Purchase Form →</button>
+          </div>
+
+          <div class="portal-card">
+            <div class="card-icon">📊</div>
+            <h2>Dashboard & Refunds</h2>
+            <p>Track monthly net spend, filter by agency or platform, update review links, and mark refunds.</p>
+            <button class="cta-btn" onclick="switchView('dashboard')">Open Dashboard →</button>
+          </div>
+        </div>
+
+        <div id="homeReminder" class="reminder-strip hidden">
+          <div>
+            <strong style="color: var(--accent); font-size: 14px;">⏰ Upcoming Review Alert</strong>
+            <div id="homeReminderText" style="font-size: 13px; color: var(--text-muted); margin-top: 2px;"></div>
+          </div>
+          <button class="act-btn act-review" onclick="switchView('dashboard')">Check Orders →</button>
+        </div>
+      </div>
+
+      <!-- VIEW 2: PURCHASE / EDIT FORM -->
+      <div id="view-form" class="hidden">
+        <div class="sub-nav">
+          <button class="back-btn" onclick="switchView('home')">← Back to Portal</button>
+          <button class="back-btn" onclick="switchView('dashboard')">View All Orders →</button>
+        </div>
+
+        <div class="panel">
+          <h2 id="formHeading" style="font-size: 20px; font-weight: 800;">Add New Purchase</h2>
+          <p id="formSubtext" style="font-size: 13px; color: var(--text-muted); margin-top: 4px;">Fill in your order details below to start tracking its review and refund.</p>
+
+          <div class="form-grid">
+            <div>
+              <label>Platform *</label>
+              <select id="platform">
+                <option value="Amazon">Amazon</option>
+                <option value="Flipkart">Flipkart</option>
+                <option value="Meesho">Meesho</option>
+                <option value="Myntra">Myntra</option>
+                <option value="Ajio">Ajio</option>
+                <option value="Nykaa">Nykaa</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+            <div><label>Product Name *</label><input type="text" id="productName" placeholder="e.g. Wireless Earbuds"></div>
+            <div><label>Product Link</label><input type="url" id="productLink" placeholder="https://..."></div>
+            <div><label>Order ID *</label><input type="text" id="orderId" placeholder="e.g. 404-1234567"></div>
+            <div><label>Purchase Date *</label><input type="date" id="purchaseDate"></div>
+            <div><label>Amount Paid (₹) *</label><input type="number" id="amountPaid" placeholder="500"></div>
+            <div><label>Expected Refund (₹) *</label><input type="number" id="expectedRefund" placeholder="450"></div>
+            <div><label>Days Until Review Due *</label><input type="number" id="reviewDays" value="5" placeholder="5"></div>
+            <div><label>Refund Timeline Note</label><input type="text" id="refundTimeline" placeholder="e.g. 7 days after review"></div>
+            <div><label>Agency Name</label><input type="text" id="agencyName" placeholder="e.g. Rahul Deals"></div>
+            <div><label>Agency WhatsApp Number</label><input type="tel" id="agencyNumber" placeholder="e.g. 9876543210"></div>
+
+            <div id="editStatusFields" class="hidden">
+              <label>Review Status</label>
+              <select id="reviewStatus">
+                <option value="Pending">Pending</option>
+                <option value="Submitted">Submitted</option>
+              </select>
+            </div>
+            <div id="editLiveFields" class="hidden">
+              <label>Is Review Live?</label>
+              <select id="reviewLive">
+                <option value="No">No</option>
+                <option value="Yes">Yes</option>
+              </select>
+            </div>
+            <div id="editLiveLinkFields" class="hidden">
+              <label>Live Review Link</label>
+              <input type="url" id="liveReviewLink" placeholder="https://...">
+            </div>
+            <div id="editFormFilledFields" class="hidden">
+              <label>Refund Form Filled?</label>
+              <select id="refundFormFilled">
+                <option value="No">No</option>
+                <option value="Yes">Yes</option>
+              </select>
+            </div>
+            <div id="editRefundFields" class="hidden">
+              <label>Refund Status</label>
+              <select id="refundStatus">
+                <option value="Pending">Pending</option>
+                <option value="Received">Received</option>
+              </select>
+            </div>
+          </div>
+
+          <div style="margin-top: 24px; display: flex; gap: 12px; flex-wrap: wrap;">
+            <button class="cta-btn" id="saveBtn" onclick="submitOrder()">Save Purchase</button>
+            <button class="back-btn hidden" id="cancelEditBtn" onclick="switchView('dashboard')">Cancel</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- VIEW 3: DASHBOARD & ORDERS -->
+      <div id="view-dashboard" class="hidden">
+        <div class="sub-nav">
+          <button class="back-btn" onclick="switchView('home')">← Back to Portal</button>
+          <button class="cta-btn" style="max-width: 190px; padding: 10px 18px;" onclick="openNewForm()">+ New Purchase</button>
+        </div>
+
+        <div class="period-bar">
+          <span style="font-size: 13px; font-weight: 700; color: var(--text-muted);" id="periodLabel">Showing All-Time Totals</span>
+          <div class="seg-control">
+            <button class="seg-btn active" id="p-ALL" onclick="setPeriod('ALL')">All-Time</button>
+            <button class="seg-btn" id="p-MONTH" onclick="setPeriod('MONTH')">This Month</button>
+          </div>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-box"><small>Total Spent</small><h3 id="totalSpent" class="c-orange">₹0</h3></div>
+          <div class="stat-box"><small>Total Refunded</small><h3 id="totalRefunded" class="c-green">₹0</h3></div>
+          <div class="stat-box"><small>Pending Refund</small><h3 id="pendingRefund" class="c-red">₹0</h3></div>
+          <div class="stat-box"><small>Net Cost (Out-of-Pocket)</small><h3 id="netSpend" class="c-purple">₹0</h3></div>
+          <div class="stat-box"><small>Reviews Due (≤ 2d)</small><h3 id="dueCount">0</h3></div>
+        </div>
+
+        <div class="search-row">
+          <input type="text" id="searchInput" placeholder="🔍 Search Product, Order ID, or Agency..." oninput="renderApp(allOrders)">
+          <select id="agencyFilter" onchange="renderApp(allOrders)">
+            <option value="ALL">All Agencies</option>
+          </select>
+          <select id="platformFilter" onchange="renderApp(allOrders)">
+            <option value="ALL">All Platforms</option>
+            <option value="Amazon">Amazon</option>
+            <option value="Flipkart">Flipkart</option>
+            <option value="Meesho">Meesho</option>
+            <option value="Myntra">Myntra</option>
+            <option value="Ajio">Ajio</option>
+            <option value="Nykaa">Nykaa</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+
+        <div id="agencySummary" class="agency-banner hidden"></div>
+
+        <div class="filters">
+          <button class="pill active" id="f-ALL" onclick="setFilter('ALL')">All Orders</button>
+          <button class="pill" id="f-REVIEW_DUE" onclick="setFilter('REVIEW_DUE')">Review Pending</button>
+          <button class="pill" id="f-LIVE_PENDING" onclick="setFilter('LIVE_PENDING')">Waiting Live / Form</button>
+          <button class="pill" id="f-REFUND_PENDING" onclick="setFilter('REFUND_PENDING')">Refund Pending</button>
+          <button class="pill" id="f-COMPLETED" onclick="setFilter('COMPLETED')">Completed</button>
+        </div>
+
+        <div id="ordersList">Loading your orders...</div>
+      </div>
+    </div>
+
+    <!-- POPUP MODAL FOR LIVE REVIEW LINK -->
+    <div id="liveModal" class="modal-backdrop hidden">
+      <div class="modal-card">
+        <h3 style="font-size: 18px; font-weight: 800;">🌐 Is Your Review Live?</h3>
+        <p id="liveModalProduct" style="font-size: 13px; color: var(--text-muted); margin-top: 4px;"></p>
+
+        <div style="margin-top: 16px;">
+          <label>Paste Live Review Link *</label>
+          <input type="url" id="modalLiveUrl" placeholder="https://www.amazon.in/gp/customer-reviews/...">
+        </div>
+
+        <div style="margin-top: 18px; display: flex; gap: 10px; justify-content: flex-end;">
+          <button class="back-btn" onclick="closeLiveModal()">Not Yet</button>
+          <button class="cta-btn" style="max-width: 170px; padding: 10px 16px;" id="saveLiveBtn" onclick="confirmReviewLive()">Yes, Save Link</button>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      // PASTE YOUR GOOGLE APPS SCRIPT WEB APP URL BELOW:
+      const API_URL = "https://script.google.com/macros/s/AKfycbxbyWpGM_0oOtuPRkWhclrcUdlpNU3y82RFWyyrR_p9ZDrdKCfRVzlB3d1HCCI538XKzA/exec";
+
+      let allOrders = [];
+      let currentFilter = 'ALL';
+      let currentPeriod = 'ALL';
+      let editingRowIndex = null;
+      let activeLiveRowIndex = null;
+
+      // Helper to talk to Google Apps Script via fetch()
+      async function callApi(payload) {
+        const res = await fetch(API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload)
+        });
+        const json = await res.json();
+        if (!json.ok) throw new Error(json.error || 'Server error');
+        return json.data;
+      }
+
+      if (localStorage.getItem('df_theme') === 'dark') {
+        document.body.classList.add('dark');
+        document.getElementById('themeBtn').innerText = '☀️ Light Mode';
+      }
+
+      function toggleTheme() {
+        const isDark = document.body.classList.toggle('dark');
+        localStorage.setItem('df_theme', isDark ? 'dark' : 'light');
+        document.getElementById('themeBtn').innerText = isDark ? '☀️ Light Mode' : '🌙 Dark Mode';
+      }
+
+      function switchView(view) {
+        document.getElementById('view-home').classList.add('hidden');
+        document.getElementById('view-form').classList.add('hidden');
+        document.getElementById('view-dashboard').classList.add('hidden');
+        document.getElementById('view-' + view).classList.remove('hidden');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      function setPeriod(period) {
+        currentPeriod = period;
+        document.getElementById('p-ALL').classList.toggle('active', period === 'ALL');
+        document.getElementById('p-MONTH').classList.toggle('active', period === 'MONTH');
+        const monthName = new Date().toLocaleString('default', { month: 'long', year: 'numeric' });
+        document.getElementById('periodLabel').innerText =
+          period === 'MONTH' ? `Showing ${monthName} Totals` : 'Showing All-Time Totals';
+        renderApp(allOrders);
+      }
+
+      function openNewForm() {
+        editingRowIndex = null;
+        document.getElementById('formHeading').innerText = 'Add New Purchase';
+        document.getElementById('formSubtext').innerText = 'Fill in your order details below to start tracking its review and refund.';
+        document.getElementById('saveBtn').innerText = 'Save Purchase';
+
+        ['editStatusFields', 'editLiveFields', 'editLiveLinkFields', 'editFormFilledFields', 'editRefundFields', 'cancelEditBtn']
+          .forEach(id => document.getElementById(id).classList.add('hidden'));
+
+        ['productName', 'productLink', 'orderId', 'amountPaid', 'expectedRefund', 'refundTimeline', 'agencyName', 'agencyNumber', 'liveReviewLink']
+          .forEach(id => document.getElementById(id).value = '');
+        document.getElementById('platform').value = 'Amazon';
+        document.getElementById('reviewDays').value = 5;
+        document.getElementById('purchaseDate').valueAsDate = new Date();
+        switchView('form');
+      }
+
+      function openEditForm(rowIndex) {
+        const order = allOrders.find(o => o.rowIndex === rowIndex);
+        if (!order) return;
+
+        editingRowIndex = rowIndex;
+        document.getElementById('formHeading').innerText = 'Edit Purchase (' + order.id + ')';
+        document.getElementById('formSubtext').innerText = 'Update any details below and click Save Changes.';
+        document.getElementById('saveBtn').innerText = 'Save Changes';
+
+        ['editStatusFields', 'editLiveFields', 'editLiveLinkFields', 'editFormFilledFields', 'editRefundFields', 'cancelEditBtn']
+          .forEach(id => document.getElementById(id).classList.remove('hidden'));
+
+        document.getElementById('platform').value = order.platform || 'Amazon';
+        document.getElementById('productName').value = order.productName;
+        document.getElementById('productLink').value = order.productLink;
+        document.getElementById('orderId').value = order.orderId;
+        document.getElementById('purchaseDate').value = order.purchaseDate;
+        document.getElementById('amountPaid').value = order.amountPaid;
+        document.getElementById('expectedRefund').value = order.expectedRefund;
+        document.getElementById('refundTimeline').value = order.refundTimeline;
+        document.getElementById('agencyName').value = order.agencyName;
+        document.getElementById('agencyNumber').value = order.agencyNumber;
+        document.getElementById('reviewStatus').value = order.reviewStatus || 'Pending';
+        document.getElementById('reviewLive').value = order.reviewLive || 'No';
+        document.getElementById('liveReviewLink').value = order.liveReviewLink || '';
+        document.getElementById('refundFormFilled').value = order.refundFormFilled || 'No';
+        document.getElementById('refundStatus').value = order.refundStatus || 'Pending';
+
+        if (order.purchaseDate && order.reviewDueDate) {
+          const p = new Date(order.purchaseDate);
+          const d = new Date(order.reviewDueDate);
+          const diff = Math.round((d - p) / (1000 * 60 * 60 * 24));
+          document.getElementById('reviewDays').value = isNaN(diff) ? 5 : diff;
+        }
+
+        switchView('form');
+      }
+
+      // Initial data load
+      callApi({ action: 'getOrders' })
+        .then(orders => {
+          populateAgencyDropdown(orders);
+          renderApp(orders);
+        })
+        .catch(err => {
+          document.getElementById('ordersList').innerHTML = `<div class="panel" style="color:#dc2626;">Error loading orders: ${err.message}</div>`;
+        });
+
+      function populateAgencyDropdown(orders) {
+        const select = document.getElementById('agencyFilter');
+        const currentVal = select.value;
+        const agencies = [...new Set(orders.map(o => o.agencyName.trim()).filter(Boolean))].sort();
+        select.innerHTML = '<option value="ALL">All Agencies</option>' +
+          agencies.map(a => `<option value="${a}">${a}</option>`).join('');
+        if (agencies.includes(currentVal)) select.value = currentVal;
+      }
+
+      async function submitOrder() {
+        const form = {
+          platform: document.getElementById('platform').value,
+          productName: document.getElementById('productName').value.trim(),
+          productLink: document.getElementById('productLink').value.trim(),
+          orderId: document.getElementById('orderId').value.trim(),
+          purchaseDate: document.getElementById('purchaseDate').value,
+          amountPaid: document.getElementById('amountPaid').value,
+          expectedRefund: document.getElementById('expectedRefund').value,
+          reviewDays: document.getElementById('reviewDays').value,
+          refundTimeline: document.getElementById('refundTimeline').value.trim(),
+          agencyName: document.getElementById('agencyName').value.trim(),
+          agencyNumber: document.getElementById('agencyNumber').value.trim(),
+          reviewStatus: document.getElementById('reviewStatus').value,
+          reviewLive: document.getElementById('reviewLive').value,
+          liveReviewLink: document.getElementById('liveReviewLink').value.trim(),
+          refundFormFilled: document.getElementById('refundFormFilled').value,
+          refundStatus: document.getElementById('refundStatus').value
+        };
+
+        if (!form.productName || !form.orderId || !form.purchaseDate || !form.amountPaid || !form.expectedRefund) {
+          alert('Please fill in all fields marked with *');
+          return;
+        }
+
+        const btn = document.getElementById('saveBtn');
+        btn.disabled = true;
+        btn.innerText = editingRowIndex ? 'Updating...' : 'Saving...';
+
+        try {
+          const orders = editingRowIndex
+            ? await callApi({ action: 'updateOrder', rowIndex: editingRowIndex, form })
+            : await callApi({ action: 'addOrder', form });
+          editingRowIndex = null;
+          populateAgencyDropdown(orders);
+          renderApp(orders);
+          switchView('dashboard');
+        } catch (err) {
+          alert('Failed to save: ' + err.message);
+        } finally {
+          btn.disabled = false;
+        }
+      }
+
+      function markReview(rowIndex, productName) {
+        const order = allOrders.find(o => o.rowIndex === rowIndex);
+        if (order) order.reviewStatus = 'Submitted';
+        renderApp(allOrders);
+        openLiveModal(rowIndex, productName);
+        callApi({ action: 'markReviewDone', rowIndex });
+      }
+
+      function openLiveModal(rowIndex, productName) {
+        activeLiveRowIndex = rowIndex;
+        document.getElementById('liveModalProduct').innerText = 'Product: ' + productName;
+        document.getElementById('modalLiveUrl').value = '';
+        document.getElementById('liveModal').classList.remove('hidden');
+      }
+
+      function closeLiveModal() {
+        activeLiveRowIndex = null;
+        document.getElementById('liveModal').classList.add('hidden');
+      }
+
+      function confirmReviewLive() {
+        const url = document.getElementById('modalLiveUrl').value.trim();
+        if (!url) {
+          alert('Please paste the live review link first.');
+          return;
+        }
+        const rowIndex = activeLiveRowIndex;
+        const order = allOrders.find(o => o.rowIndex === rowIndex);
+        if (order) {
+          order.reviewLive = 'Yes';
+          order.liveReviewLink = url;
+        }
+        closeLiveModal();
+        renderApp(allOrders);
+        callApi({ action: 'markReviewLive', rowIndex, liveLink: url });
+      }
+
+      function markFormFilled(rowIndex) {
+        const order = allOrders.find(o => o.rowIndex === rowIndex);
+        if (order) order.refundFormFilled = 'Yes';
+        renderApp(allOrders);
+        callApi({ action: 'markRefundFormFilled', rowIndex });
+      }
+
+      function markRefund(rowIndex) {
+        const order = allOrders.find(o => o.rowIndex === rowIndex);
+        if (order) order.refundStatus = 'Received';
+        renderApp(allOrders);
+        callApi({ action: 'markRefundReceived', rowIndex });
+      }
+
+      async function removeOrder(rowIndex, productName) {
+        if (confirm(`Delete "${productName}" permanently?`)) {
+          const orders = await callApi({ action: 'deleteOrder', rowIndex });
+          populateAgencyDropdown(orders);
+          renderApp(orders);
+        }
+      }
+
+      function setFilter(filter) {
+        currentFilter = filter;
+        document.querySelectorAll('.pill').forEach(p => p.classList.remove('active'));
+        document.getElementById('f-' + filter).classList.add('active');
+        renderApp(allOrders);
+      }
+
+      function buildWhatsAppUrl(rawNumber) {
+        let digits = String(rawNumber).replace(/\D/g, '');
+        if (digits.length === 10) digits = '91' + digits;
+        return 'https://wa.me/' + digits;
+      }
+
+      function renderApp(orders) {
+        allOrders = orders;
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+        const currentMonthPrefix = today.toISOString().slice(0, 7);
+
+        let spent = 0, refunded = 0, pending = 0, dueSoon = 0;
+
+        orders.forEach(o => {
+          if (o.reviewStatus === 'Pending' && o.reviewDueDate) {
+            const due = new Date(o.reviewDueDate);
+            due.setHours(0, 0, 0, 0);
+            const diff = Math.round((due - today) / (1000 * 60 * 60 * 24));
+            if (diff <= 2) dueSoon++;
+          }
+
+          if (currentPeriod === 'MONTH' && (!o.purchaseDate || !o.purchaseDate.startsWith(currentMonthPrefix))) return;
+
+          spent += o.amountPaid;
+          if (o.refundStatus === 'Received') {
+            refunded += o.expectedRefund;
+          } else {
+            pending += o.expectedRefund;
+          }
+        });
+
+        const netOutOfPocket = spent - (refunded + pending);
+
+        document.getElementById('totalSpent').innerText = '₹' + spent;
+        document.getElementById('totalRefunded').innerText = '₹' + refunded;
+        document.getElementById('pendingRefund').innerText = '₹' + pending;
+        document.getElementById('netSpend').innerText = '₹' + netOutOfPocket;
+        document.getElementById('dueCount').innerText = dueSoon;
+
+        const reminderBox = document.getElementById('homeReminder');
+        if (dueSoon > 0) {
+          reminderBox.classList.remove('hidden');
+          document.getElementById('homeReminderText').innerText =
+            `You have ${dueSoon} product(s) due for review today or within the next 2 days.`;
+        } else {
+          reminderBox.classList.add('hidden');
+        }
+
+        const searchTerm = document.getElementById('searchInput').value.trim().toLowerCase();
+        const selectedAgency = document.getElementById('agencyFilter').value;
+        const selectedPlatform = document.getElementById('platformFilter').value;
+
+        const agencyBanner = document.getElementById('agencySummary');
+        if (selectedAgency !== 'ALL') {
+          const agencyOrders = orders.filter(o => o.agencyName.trim() === selectedAgency);
+          const owed = agencyOrders.filter(o => o.refundStatus === 'Pending').reduce((sum, o) => sum + o.expectedRefund, 0);
+          const received = agencyOrders.filter(o => o.refundStatus === 'Received').reduce((sum, o) => sum + o.expectedRefund, 0);
+
+          agencyBanner.classList.remove('hidden');
+          agencyBanner.innerHTML = `
+            <div><strong>Agency: ${selectedAgency}</strong> (${agencyOrders.length} total orders)</div>
+            <div>Pending Owed to You: <strong style="color:#dc2626;">₹${owed}</strong> • Already Paid: <strong style="color:#16a34a;">₹${received}</strong></div>
+          `;
+        } else {
+          agencyBanner.classList.add('hidden');
+        }
+
+        const filtered = orders.filter(o => {
+          if (currentPeriod === 'MONTH' && (!o.purchaseDate || !o.purchaseDate.startsWith(currentMonthPrefix))) return false;
+          if (selectedAgency !== 'ALL' && o.agencyName.trim() !== selectedAgency) return false;
+          if (selectedPlatform !== 'ALL' && (o.platform || 'Other') !== selectedPlatform) return false;
+
+          if (searchTerm) {
+            const hay = `${o.productName} ${o.orderId} ${o.agencyName} ${o.platform}`.toLowerCase();
+            if (!hay.includes(searchTerm)) return false;
+          }
+
+          if (currentFilter === 'REVIEW_DUE') return o.reviewStatus === 'Pending';
+          if (currentFilter === 'LIVE_PENDING') return o.reviewStatus === 'Submitted' && (o.reviewLive !== 'Yes' || o.refundFormFilled !== 'Yes');
+          if (currentFilter === 'REFUND_PENDING') return o.refundStatus === 'Pending';
+          if (currentFilter === 'COMPLETED') return o.refundStatus === 'Received';
+          return true;
+        });
+
+        const container = document.getElementById('ordersList');
+        if (filtered.length === 0) {
+          container.innerHTML = '<div class="panel" style="text-align:center; color:var(--text-muted);">No matching orders found.</div>';
+          return;
+        }
+
+        container.innerHTML = filtered.map(o => {
+          const due = new Date(o.reviewDueDate);
+          due.setHours(0, 0, 0, 0);
+          const diff = Math.round((due - today) / (1000 * 60 * 60 * 24));
+          const safeName = o.productName.replace(/'/g, "\\'");
+
+          let reviewBadge = '';
+          let borderClass = '';
+
+          if (o.reviewStatus === 'Submitted') {
+            reviewBadge = `<span class="badge bg-green">1. ✓ Review Submitted</span>`;
+          } else if (diff < 0) {
+            reviewBadge = `<span class="badge bg-red">⚠️ Overdue by ${Math.abs(diff)}d (${o.reviewDueDate})</span>`;
+            borderClass = 'b-urgent';
+          } else if (diff === 0) {
+            reviewBadge = `<span class="badge bg-red">🔥 Review Due TODAY</span>`;
+            borderClass = 'b-urgent';
+          } else if (diff <= 2) {
+            reviewBadge = `<span class="badge bg-orange">⏰ Review in ${diff} day(s) (${o.reviewDueDate})</span>`;
+            borderClass = 'b-soon';
+          } else {
+            reviewBadge = `<span class="badge bg-gray">Review on ${o.reviewDueDate} (in ${diff}d)</span>`;
+          }
+
+          let liveBadge = '';
+          if (o.reviewStatus === 'Submitted') {
+            liveBadge = o.reviewLive === 'Yes'
+              ? `<span class="badge bg-blue">2. ✓ Review Live</span>`
+              : `<span class="badge bg-gray">2. ⏳ Waiting Live</span>`;
+          }
+
+          let formBadge = '';
+          if (o.reviewLive === 'Yes') {
+            formBadge = o.refundFormFilled === 'Yes'
+              ? `<span class="badge bg-purple">3. ✓ Refund Form Filled</span>`
+              : `<span class="badge bg-gray">3. ⏳ Form Not Filled</span>`;
+          }
+
+          const refundBadge = o.refundStatus === 'Received'
+            ? `<span class="badge bg-green">4. ✓ Refund Received (₹${o.expectedRefund})</span>`
+            : `<span class="badge bg-orange">4. ⏳ Refund Pending (₹${o.expectedRefund})</span>`;
+
+          if (o.refundStatus === 'Received') borderClass = 'b-done';
+
+          const platTag = o.platform ? `<span class="plat-tag">${o.platform}</span>` : '';
+          const linkHtml = o.productLink ? `<a href="${o.productLink}" target="_blank" class="order-link">Product ↗</a>` : '';
+          const liveLinkHtml = o.liveReviewLink ? `<a href="${o.liveReviewLink}" target="_blank" class="live-link">• Live Review ↗</a>` : '';
+
+          let agencyHtml = '';
+          if (o.agencyName || o.agencyNumber) {
+            const waButton = o.agencyNumber
+              ? `<a class="wa-btn" href="${buildWhatsAppUrl(o.agencyNumber)}" target="_blank">💬 ${o.agencyNumber}</a>`
+              : '';
+            agencyHtml = `<br>Agency: <b>${o.agencyName || 'Unknown'}</b> ${waButton}`;
+          }
+
+          let nextStepBtn = '';
+          if (o.reviewStatus === 'Pending') {
+            nextStepBtn = `<button class="act-btn act-review" onclick="markReview(${o.rowIndex}, '${safeName}')">✓ Mark Review Submitted</button>`;
+          } else if (o.reviewLive !== 'Yes') {
+            nextStepBtn = `<button class="act-btn act-live" onclick="openLiveModal(${o.rowIndex}, '${safeName}')">🌐 Is Review Live? (Add Link)</button>`;
+          } else if (o.refundFormFilled !== 'Yes') {
+            nextStepBtn = `<button class="act-btn act-form" onclick="markFormFilled(${o.rowIndex})">📝 Refund Form Filled? (Mark Yes)</button>`;
+          }
+
+          return `
+            <div class="order-card ${borderClass}">
+              <div class="order-top">
+                <div>
+                  <div class="order-title">${platTag} ${o.productName} ${linkHtml} ${liveLinkHtml}</div>
+                  <div class="order-meta">
+                    Order ID: <b>${o.orderId}</b> • Purchased: ${o.purchaseDate}<br>
+                    Paid: <b>₹${o.amountPaid}</b> • Expected Refund: <b>₹${o.expectedRefund}</b> (Net cost: ₹${o.amountPaid - o.expectedRefund})
+                    ${o.refundTimeline ? `• Timeline: ${o.refundTimeline}` : ''}
+                    ${agencyHtml}
+                  </div>
+                </div>
+              </div>
+
+              <div class="progress-strip">
+                ${reviewBadge}
+                ${liveBadge}
+                ${formBadge}
+                ${refundBadge}
+              </div>
+
+              <div class="card-actions">
+                ${nextStepBtn}
+                ${o.refundStatus === 'Pending' ? `<button class="act-btn act-refund" onclick="markRefund(${o.rowIndex})">💰 Mark Refund Received</button>` : ''}
+                <button class="act-btn act-edit" onclick="openEditForm(${o.rowIndex})">✏️ Edit</button>
+                <button class="act-btn act-del" onclick="removeOrder(${o.rowIndex}, '${safeName}')">🗑 Delete</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+    </script>
+  </body>
+</html>
