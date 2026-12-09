@@ -8,7 +8,6 @@
     <meta name="apple-mobile-web-app-title" content="DealFlow">
     <title>DealFlow Tracker</title>
 
-    <!-- Custom iPhone & Android App Icon -->
     <link rel="apple-touch-icon" sizes="180x180" href="logo.png">
     <link rel="icon" type="image/png" href="logo.png">
 
@@ -18,14 +17,15 @@
         --bg-page: #fdfaf6;
         --bg-hero: linear-gradient(180deg, #ffefe0 0%, #fdfaf6 100%);
         --bg-card: #ffffff;
+        --bg-subtle: #f8f6f3;
         --bg-input: #f9fafb;
-        --border-color: #f0e6dc;
-        --text-main: #1f1916;
-        --text-muted: #6e6259;
+        --border-color: #ede4dc;
+        --text-main: #1c1714;
+        --text-muted: #73675e;
         --accent: #ff7a00;
         --accent-hover: #e56b00;
         --accent-soft: #fff2e6;
-        --shadow-card: 0 12px 32px rgba(255, 122, 0, 0.07), 0 2px 6px rgba(0, 0, 0, 0.03);
+        --shadow-card: 0 10px 28px rgba(28, 23, 20, 0.05), 0 1px 3px rgba(0, 0, 0, 0.03);
         --shadow-pill: 0 4px 12px rgba(0, 0, 0, 0.06);
       }
 
@@ -33,6 +33,7 @@
         --bg-page: #121110;
         --bg-hero: linear-gradient(180deg, #261a10 0%, #121110 100%);
         --bg-card: #1c1a18;
+        --bg-subtle: #24211e;
         --bg-input: #252220;
         --border-color: #2f2a26;
         --text-main: #f5f2ef;
@@ -54,12 +55,8 @@
       }
 
       .topbar {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        max-width: 1060px;
-        margin: 0 auto;
-        padding: 18px 24px;
+        display: flex; justify-content: space-between; align-items: center;
+        max-width: 1060px; margin: 0 auto; padding: 18px 24px;
       }
       .brand { display: flex; align-items: center; gap: 10px; cursor: pointer; text-decoration: none; }
       .brand-icon {
@@ -167,38 +164,217 @@
       .pill { background: var(--bg-card); color: var(--text-muted); border: 1px solid var(--border-color); padding: 7px 14px; border-radius: 999px; font-family: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer; }
       .pill.active { background: var(--accent); color: #fff; border-color: var(--accent); }
 
-      .order-card { background: var(--bg-card); border: 1px solid var(--border-color); border-left: 5px solid #cbd5e1; border-radius: 16px; padding: 18px; margin-bottom: 14px; box-shadow: var(--shadow-card); }
-      .b-urgent { border-left-color: #dc2626; }
-      .b-soon { border-left-color: var(--accent); }
-      .b-done { border-left-color: #16a34a; }
+      /* REDESIGNED CLEAN ORDER CARD */
+      .order-card {
+        background: var(--bg-card);
+        border: 1px solid var(--border-color);
+        border-radius: 18px;
+        padding: 20px;
+        margin-bottom: 16px;
+        box-shadow: var(--shadow-card);
+        position: relative;
+        overflow: hidden;
+      }
+      .order-card::before {
+        content: '';
+        position: absolute;
+        left: 0; top: 0; bottom: 0;
+        width: 5px;
+        background: #cbd5e1;
+      }
+      .b-urgent::before { background: #dc2626; }
+      .b-soon::before { background: var(--accent); }
+      .b-done::before { background: #16a34a; }
 
-      .order-top { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 10px; }
-      .order-title { font-size: 16px; font-weight: 800; display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
-      .plat-tag { background: var(--bg-input); border: 1px solid var(--border-color); color: var(--text-main); font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 6px; }
-      .order-link { color: var(--accent); font-size: 13px; text-decoration: none; font-weight: 700; }
-      .live-link { color: #2563eb; font-size: 12.5px; text-decoration: none; font-weight: 700; }
-      .order-meta { font-size: 13px; color: var(--text-muted); margin-top: 6px; line-height: 1.65; }
-      .order-meta b { color: var(--text-main); }
+      /* Card Header */
+      .oc-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+      .oc-title-group { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+      .plat-tag {
+        background: var(--accent-soft);
+        color: var(--accent);
+        font-size: 11px;
+        font-weight: 800;
+        padding: 3px 9px;
+        border-radius: 6px;
+        text-transform: uppercase;
+        letter-spacing: 0.3px;
+      }
+      .oc-title { font-size: 17px; font-weight: 800; color: var(--text-main); }
+      .oc-links { display: flex; gap: 6px; flex-wrap: wrap; }
+      .link-chip {
+        font-size: 12px;
+        font-weight: 700;
+        text-decoration: none;
+        padding: 4px 10px;
+        border-radius: 8px;
+        background: var(--bg-subtle);
+        color: var(--text-main);
+        border: 1px solid var(--border-color);
+        transition: border-color 0.15s;
+      }
+      .link-chip:hover { border-color: var(--accent); color: var(--accent); }
+      .link-chip.live { background: #eff6ff; color: #1d4ed8; border-color: #bfdbfe; }
+      body.dark .link-chip.live { background: #172554; color: #93c5fd; border-color: #1e3a8a; }
 
-      .progress-strip { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
-      .badge { display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 700; }
-      .bg-red { background: #fee2e2; color: #b91c1c; }
-      .bg-orange { background: var(--accent-soft); color: var(--accent); }
-      .bg-green { background: #dcfce7; color: #15803d; }
-      .bg-blue { background: #dbeafe; color: #1d4ed8; }
-      .bg-purple { background: #f3e8ff; color: #7e22ce; }
-      .bg-gray { background: var(--bg-input); color: var(--text-muted); }
+      /* Sub-header Order ID & Dates */
+      .oc-subline {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+        margin-top: 8px;
+        font-size: 12.5px;
+        color: var(--text-muted);
+      }
+      .oid-pill {
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        background: var(--bg-subtle);
+        border: 1px solid var(--border-color);
+        padding: 2px 8px;
+        border-radius: 6px;
+        color: var(--text-main);
+        font-weight: 600;
+        font-size: 12px;
+      }
 
-      .wa-btn { display: inline-flex; align-items: center; gap: 4px; background: #dcfce7; color: #15803d; padding: 2px 9px; border-radius: 6px; font-size: 12px; font-weight: 700; text-decoration: none; }
+      /* Structured 4-Box Info Grid */
+      .oc-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 10px;
+        background: var(--bg-subtle);
+        border: 1px solid var(--border-color);
+        border-radius: 12px;
+        padding: 12px 14px;
+        margin-top: 14px;
+      }
+      @media (max-width: 640px) {
+        .oc-grid { grid-template-columns: repeat(2, 1fr); gap: 12px; }
+      }
+      .oc-cell small {
+        display: block;
+        font-size: 10.5px;
+        font-weight: 700;
+        text-transform: uppercase;
+        color: var(--text-muted);
+        letter-spacing: 0.3px;
+        margin-bottom: 3px;
+      }
+      .oc-cell .val {
+        font-size: 14px;
+        font-weight: 800;
+        color: var(--text-main);
+      }
+      .wa-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        background: #dcfce7;
+        color: #15803d;
+        padding: 2px 8px;
+        border-radius: 6px;
+        font-size: 11.5px;
+        font-weight: 700;
+        text-decoration: none;
+        margin-top: 3px;
+      }
+      body.dark .wa-btn { background: #14532d; color: #86efac; }
 
-      .card-actions { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border-color); display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-      .act-btn { padding: 7px 12px; border-radius: 8px; border: none; font-family: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer; }
-      .act-review { background: var(--accent-soft); color: var(--accent); }
-      .act-live { background: #dbeafe; color: #1d4ed8; }
-      .act-form { background: #f3e8ff; color: #7e22ce; }
+      /* Unified 4-Stage Pipeline Tracker */
+      .pipeline {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 8px;
+        margin-top: 14px;
+      }
+      @media (max-width: 640px) {
+        .pipeline { grid-template-columns: repeat(2, 1fr); }
+      }
+      .step-box {
+        padding: 8px 10px;
+        border-radius: 10px;
+        font-size: 11.5px;
+        font-weight: 700;
+        border: 1px solid var(--border-color);
+        background: var(--bg-card);
+        color: var(--text-muted);
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+      .step-box.done {
+        background: #f0fdf4;
+        border-color: #bbf7d0;
+        color: #15803d;
+      }
+      body.dark .step-box.done {
+        background: #0f291a;
+        border-color: #166534;
+        color: #86efac;
+      }
+      .step-box.warn {
+        background: var(--accent-soft);
+        border-color: #fed7aa;
+        color: var(--accent);
+      }
+      .step-box.urgent {
+        background: #fef2f2;
+        border-color: #fecaca;
+        color: #dc2626;
+      }
+      body.dark .step-box.urgent {
+        background: #2f1515;
+        border-color: #7f1d1d;
+        color: #fca5a5;
+      }
+
+      /* Clean Action Bar */
+      .card-actions {
+        margin-top: 14px;
+        padding-top: 12px;
+        border-top: 1px solid var(--border-color);
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        align-items: center;
+      }
+      .act-btn {
+        padding: 8px 14px;
+        border-radius: 9px;
+        border: none;
+        font-family: inherit;
+        font-size: 12.5px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: opacity 0.15s;
+      }
+      .act-btn:hover { opacity: 0.9; }
+      .act-primary { background: var(--accent); color: #fff; }
+      .act-live { background: #2563eb; color: #fff; }
+      .act-form { background: #7e22ce; color: #fff; }
       .act-refund { background: #dcfce7; color: #15803d; }
-      .act-edit { background: var(--bg-input); color: var(--text-main); border: 1px solid var(--border-color); }
-      .act-del { background: #fee2e2; color: #b91c1c; margin-left: auto; }
+      body.dark .act-refund { background: #14532d; color: #86efac; }
+
+      .icon-group { margin-left: auto; display: flex; gap: 6px; }
+      .act-icon {
+        padding: 7px 11px;
+        border-radius: 8px;
+        border: 1px solid var(--border-color);
+        background: var(--bg-subtle);
+        color: var(--text-muted);
+        font-family: inherit;
+        font-size: 12px;
+        font-weight: 700;
+        cursor: pointer;
+      }
+      .act-icon:hover { color: var(--text-main); border-color: var(--text-muted); }
+      .act-icon.del:hover { color: #dc2626; border-color: #fecaca; background: #fef2f2; }
 
       .modal-backdrop { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.55); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 1000; }
       .modal-card { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 18px; padding: 24px; width: 100%; max-width: 440px; box-shadow: 0 20px 40px rgba(0, 0, 0, 0.25); }
@@ -246,7 +422,7 @@
             <strong style="color: var(--accent); font-size: 14px;">⏰ Upcoming Review Alert</strong>
             <div id="homeReminderText" style="font-size: 13px; color: var(--text-muted); margin-top: 2px;"></div>
           </div>
-          <button class="act-btn act-review" onclick="switchView('dashboard')">Check Orders →</button>
+          <button class="act-btn act-primary" onclick="switchView('dashboard')">Check Orders →</button>
         </div>
       </div>
 
@@ -408,7 +584,6 @@
       let editingRowIndex = null;
       let activeLiveRowIndex = null;
 
-      // Helper to talk to Google Apps Script via fetch()
       async function callApi(payload) {
         const res = await fetch(API_URL, {
           method: 'POST',
@@ -504,7 +679,6 @@
         switchView('form');
       }
 
-      // Initial data load
       callApi({ action: 'getOrders' })
         .then(orders => {
           populateAgencyDropdown(orders);
@@ -730,91 +904,115 @@
           const diff = Math.round((due - today) / (1000 * 60 * 60 * 24));
           const safeName = o.productName.replace(/'/g, "\\'");
 
-          let reviewBadge = '';
           let borderClass = '';
+          let step1Class = 'step-box';
+          let step1Text = '';
 
           if (o.reviewStatus === 'Submitted') {
-            reviewBadge = `<span class="badge bg-green">1. ✓ Review Submitted</span>`;
+            step1Class += ' done';
+            step1Text = '✓ 1. Reviewed';
           } else if (diff < 0) {
-            reviewBadge = `<span class="badge bg-red">⚠️ Overdue by ${Math.abs(diff)}d (${o.reviewDueDate})</span>`;
+            step1Class += ' urgent';
+            step1Text = `⚠️ Overdue (${Math.abs(diff)}d)`;
             borderClass = 'b-urgent';
           } else if (diff === 0) {
-            reviewBadge = `<span class="badge bg-red">🔥 Review Due TODAY</span>`;
+            step1Class += ' urgent';
+            step1Text = '🔥 Due Today';
             borderClass = 'b-urgent';
           } else if (diff <= 2) {
-            reviewBadge = `<span class="badge bg-orange">⏰ Review in ${diff} day(s) (${o.reviewDueDate})</span>`;
+            step1Class += ' warn';
+            step1Text = `⏰ Due in ${diff}d`;
             borderClass = 'b-soon';
           } else {
-            reviewBadge = `<span class="badge bg-gray">Review on ${o.reviewDueDate} (in ${diff}d)</span>`;
+            step1Text = `1. Due ${o.reviewDueDate}`;
           }
 
-          let liveBadge = '';
-          if (o.reviewStatus === 'Submitted') {
-            liveBadge = o.reviewLive === 'Yes'
-              ? `<span class="badge bg-blue">2. ✓ Review Live</span>`
-              : `<span class="badge bg-gray">2. ⏳ Waiting Live</span>`;
-          }
+          const step2Class = o.reviewLive === 'Yes' ? 'step-box done' : 'step-box';
+          const step2Text = o.reviewLive === 'Yes' ? '✓ 2. Live' : '2. Not Live';
 
-          let formBadge = '';
-          if (o.reviewLive === 'Yes') {
-            formBadge = o.refundFormFilled === 'Yes'
-              ? `<span class="badge bg-purple">3. ✓ Refund Form Filled</span>`
-              : `<span class="badge bg-gray">3. ⏳ Form Not Filled</span>`;
-          }
+          const step3Class = o.refundFormFilled === 'Yes' ? 'step-box done' : 'step-box';
+          const step3Text = o.refundFormFilled === 'Yes' ? '✓ 3. Form Filled' : '3. Form Pending';
 
-          const refundBadge = o.refundStatus === 'Received'
-            ? `<span class="badge bg-green">4. ✓ Refund Received (₹${o.expectedRefund})</span>`
-            : `<span class="badge bg-orange">4. ⏳ Refund Pending (₹${o.expectedRefund})</span>`;
+          const step4Class = o.refundStatus === 'Received' ? 'step-box done' : 'step-box warn';
+          const step4Text = o.refundStatus === 'Received' ? '✓ 4. Refunded' : '4. Refund Pending';
 
           if (o.refundStatus === 'Received') borderClass = 'b-done';
 
           const platTag = o.platform ? `<span class="plat-tag">${o.platform}</span>` : '';
-          const linkHtml = o.productLink ? `<a href="${o.productLink}" target="_blank" class="order-link">Product ↗</a>` : '';
-          const liveLinkHtml = o.liveReviewLink ? `<a href="${o.liveReviewLink}" target="_blank" class="live-link">• Live Review ↗</a>` : '';
+          const linkHtml = o.productLink ? `<a href="${o.productLink}" target="_blank" class="link-chip">Product ↗</a>` : '';
+          const liveLinkHtml = o.liveReviewLink ? `<a href="${o.liveReviewLink}" target="_blank" class="link-chip live">Live Review ↗</a>` : '';
 
-          let agencyHtml = '';
-          if (o.agencyName || o.agencyNumber) {
-            const waButton = o.agencyNumber
-              ? `<a class="wa-btn" href="${buildWhatsAppUrl(o.agencyNumber)}" target="_blank">💬 ${o.agencyNumber}</a>`
-              : '';
-            agencyHtml = `<br>Agency: <b>${o.agencyName || 'Unknown'}</b> ${waButton}`;
-          }
+          const agencyCell = (o.agencyName || o.agencyNumber)
+            ? `<div class="val">${o.agencyName || 'Agency'}</div>
+               ${o.agencyNumber ? `<a class="wa-btn" href="${buildWhatsAppUrl(o.agencyNumber)}" target="_blank">💬 ${o.agencyNumber}</a>` : ''}`
+            : `<div class="val" style="color:var(--text-muted);">—</div>`;
 
           let nextStepBtn = '';
           if (o.reviewStatus === 'Pending') {
-            nextStepBtn = `<button class="act-btn act-review" onclick="markReview(${o.rowIndex}, '${safeName}')">✓ Mark Review Submitted</button>`;
+            nextStepBtn = `<button class="act-btn act-primary" onclick="markReview(${o.rowIndex}, '${safeName}')">✓ Mark Review Submitted</button>`;
           } else if (o.reviewLive !== 'Yes') {
-            nextStepBtn = `<button class="act-btn act-live" onclick="openLiveModal(${o.rowIndex}, '${safeName}')">🌐 Is Review Live? (Add Link)</button>`;
+            nextStepBtn = `<button class="act-btn act-live" onclick="openLiveModal(${o.rowIndex}, '${safeName}')">🌐 Add Live Review Link</button>`;
           } else if (o.refundFormFilled !== 'Yes') {
-            nextStepBtn = `<button class="act-btn act-form" onclick="markFormFilled(${o.rowIndex})">📝 Refund Form Filled? (Mark Yes)</button>`;
+            nextStepBtn = `<button class="act-btn act-form" onclick="markFormFilled(${o.rowIndex})">📝 Mark Refund Form Filled</button>`;
           }
 
           return `
             <div class="order-card ${borderClass}">
-              <div class="order-top">
-                <div>
-                  <div class="order-title">${platTag} ${o.productName} ${linkHtml} ${liveLinkHtml}</div>
-                  <div class="order-meta">
-                    Order ID: <b>${o.orderId}</b> • Purchased: ${o.purchaseDate}<br>
-                    Paid: <b>₹${o.amountPaid}</b> • Expected Refund: <b>₹${o.expectedRefund}</b> (Net cost: ₹${o.amountPaid - o.expectedRefund})
-                    ${o.refundTimeline ? `• Timeline: ${o.refundTimeline}` : ''}
-                    ${agencyHtml}
-                  </div>
+              <!-- Top Header: Platform + Product Name + External Links -->
+              <div class="oc-header">
+                <div class="oc-title-group">
+                  ${platTag}
+                  <span class="oc-title">${o.productName}</span>
+                </div>
+                <div class="oc-links">
+                  ${linkHtml}
+                  ${liveLinkHtml}
                 </div>
               </div>
 
-              <div class="progress-strip">
-                ${reviewBadge}
-                ${liveBadge}
-                ${formBadge}
-                ${refundBadge}
+              <!-- Sub-header: Order ID + Dates -->
+              <div class="oc-subline">
+                <span class="oid-pill">#${o.orderId}</span>
+                <span>Purchased: <b>${o.purchaseDate}</b></span>
+                ${o.refundTimeline ? `<span>• Timeline: <b>${o.refundTimeline}</b></span>` : ''}
               </div>
 
+              <!-- Structured 4-Column Financial & Agency Box -->
+              <div class="oc-grid">
+                <div class="oc-cell">
+                  <small>Amount Paid</small>
+                  <div class="val">₹${o.amountPaid}</div>
+                </div>
+                <div class="oc-cell">
+                  <small>Expected Refund</small>
+                  <div class="val c-green">₹${o.expectedRefund}</div>
+                </div>
+                <div class="oc-cell">
+                  <small>Net Cost</small>
+                  <div class="val c-purple">₹${o.amountPaid - o.expectedRefund}</div>
+                </div>
+                <div class="oc-cell">
+                  <small>Agency</small>
+                  ${agencyCell}
+                </div>
+              </div>
+
+              <!-- Unified 4-Stage Progress Pipeline -->
+              <div class="pipeline">
+                <div class="${step1Class}">${step1Text}</div>
+                <div class="${step2Class}">${step2Text}</div>
+                <div class="${step3Class}">${step3Text}</div>
+                <div class="${step4Class}">${step4Text}</div>
+              </div>
+
+              <!-- Clean Action Bar -->
               <div class="card-actions">
                 ${nextStepBtn}
-                ${o.refundStatus === 'Pending' ? `<button class="act-btn act-refund" onclick="markRefund(${o.rowIndex})">💰 Mark Refund Received</button>` : ''}
-                <button class="act-btn act-edit" onclick="openEditForm(${o.rowIndex})">✏️ Edit</button>
-                <button class="act-btn act-del" onclick="removeOrder(${o.rowIndex}, '${safeName}')">🗑 Delete</button>
+                ${o.refundStatus === 'Pending' ? `<button class="act-btn act-refund" onclick="markRefund(${o.rowIndex})">💰 Refund Received</button>` : ''}
+                <div class="icon-group">
+                  <button class="act-icon" onclick="openEditForm(${o.rowIndex})">✏️ Edit</button>
+                  <button class="act-icon del" onclick="removeOrder(${o.rowIndex}, '${safeName}')">🗑</button>
+                </div>
               </div>
             </div>
           `;
