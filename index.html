@@ -164,7 +164,7 @@
       .pill { background: var(--bg-card); color: var(--text-muted); border: 1px solid var(--border-color); padding: 7px 14px; border-radius: 999px; font-family: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer; }
       .pill.active { background: var(--accent); color: #fff; border-color: var(--accent); }
 
-      /* REDESIGNED CLEAN ORDER CARD */
+      /* CLEAN ORDER CARD */
       .order-card {
         background: var(--bg-card);
         border: 1px solid var(--border-color);
@@ -186,7 +186,6 @@
       .b-soon::before { background: var(--accent); }
       .b-done::before { background: #16a34a; }
 
-      /* Card Header */
       .oc-header {
         display: flex;
         justify-content: space-between;
@@ -222,7 +221,6 @@
       .link-chip.live { background: #eff6ff; color: #1d4ed8; border-color: #bfdbfe; }
       body.dark .link-chip.live { background: #172554; color: #93c5fd; border-color: #1e3a8a; }
 
-      /* Sub-header Order ID & Dates */
       .oc-subline {
         display: flex;
         align-items: center;
@@ -243,7 +241,6 @@
         font-size: 12px;
       }
 
-      /* Structured 4-Box Info Grid */
       .oc-grid {
         display: grid;
         grid-template-columns: repeat(4, 1fr);
@@ -334,7 +331,6 @@
         color: #fca5a5;
       }
 
-      /* Clean Action Bar */
       .card-actions {
         margin-top: 14px;
         padding-top: 12px;
@@ -419,7 +415,7 @@
 
         <div id="homeReminder" class="reminder-strip hidden">
           <div>
-            <strong style="color: var(--accent); font-size: 14px;">⏰ Upcoming Review Alert</strong>
+            <strong style="color: var(--accent); font-size: 14px;">⏰ Action Needed Alert</strong>
             <div id="homeReminderText" style="font-size: 13px; color: var(--text-muted); margin-top: 2px;"></div>
           </div>
           <button class="act-btn act-primary" onclick="switchView('dashboard')">Check Orders →</button>
@@ -457,7 +453,7 @@
             <div><label>Amount Paid (₹) *</label><input type="number" id="amountPaid" placeholder="500"></div>
             <div><label>Expected Refund (₹) *</label><input type="number" id="expectedRefund" placeholder="450"></div>
             <div><label>Days Until Review Due *</label><input type="number" id="reviewDays" value="5" placeholder="5"></div>
-            <div><label>Refund Timeline Note</label><input type="text" id="refundTimeline" placeholder="e.g. 7 days after review"></div>
+            <div><label>Refund Days (After Form Filled) *</label><input type="number" id="refundTimeline" value="7" placeholder="e.g. 7"></div>
             <div><label>Agency Name</label><input type="text" id="agencyName" placeholder="e.g. Rahul Deals"></div>
             <div><label>Agency WhatsApp Number</label><input type="tel" id="agencyNumber" placeholder="e.g. 9876543210"></div>
 
@@ -485,6 +481,10 @@
                 <option value="No">No</option>
                 <option value="Yes">Yes</option>
               </select>
+            </div>
+            <div id="editFormDateFields" class="hidden">
+              <label>Form Filled Date</label>
+              <input type="date" id="formFilledDate">
             </div>
             <div id="editRefundFields" class="hidden">
               <label>Refund Status</label>
@@ -522,7 +522,7 @@
           <div class="stat-box"><small>Total Refunded</small><h3 id="totalRefunded" class="c-green">₹0</h3></div>
           <div class="stat-box"><small>Pending Refund</small><h3 id="pendingRefund" class="c-red">₹0</h3></div>
           <div class="stat-box"><small>Net Cost (Out-of-Pocket)</small><h3 id="netSpend" class="c-purple">₹0</h3></div>
-          <div class="stat-box"><small>Reviews Due (≤ 2d)</small><h3 id="dueCount">0</h3></div>
+          <div class="stat-box"><small>Due / Overdue</small><h3 id="dueCount">0</h3></div>
         </div>
 
         <div class="search-row">
@@ -575,7 +575,7 @@
     </div>
 
     <script>
-      // PASTE YOUR GOOGLE APPS SCRIPT WEB APP URL BELOW:
+      // PASTE YOUR GOOGLE APPS SCRIPT WEB APP URL ON THE LINE BELOW:
       const API_URL = "https://script.google.com/macros/s/AKfycbxbyWpGM_0oOtuPRkWhclrcUdlpNU3y82RFWyyrR_p9ZDrdKCfRVzlB3d1HCCI538XKzA/exec";
 
       let allOrders = [];
@@ -583,6 +583,23 @@
       let currentPeriod = 'ALL';
       let editingRowIndex = null;
       let activeLiveRowIndex = null;
+
+      function getTodayStr() {
+        const d = new Date();
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      }
+
+      function addDaysToStr(dateStr, days) {
+        const parts = dateStr.split('-');
+        const d = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+        d.setDate(d.getDate() + (Number(days) || 0));
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      }
+
+      function parseRefundDays(val) {
+        const m = String(val || '').match(/\d+/);
+        return m ? Number(m[0]) : 7;
+      }
 
       async function callApi(payload) {
         const res = await fetch(API_URL, {
@@ -630,13 +647,14 @@
         document.getElementById('formSubtext').innerText = 'Fill in your order details below to start tracking its review and refund.';
         document.getElementById('saveBtn').innerText = 'Save Purchase';
 
-        ['editStatusFields', 'editLiveFields', 'editLiveLinkFields', 'editFormFilledFields', 'editRefundFields', 'cancelEditBtn']
+        ['editStatusFields', 'editLiveFields', 'editLiveLinkFields', 'editFormFilledFields', 'editFormDateFields', 'editRefundFields', 'cancelEditBtn']
           .forEach(id => document.getElementById(id).classList.add('hidden'));
 
-        ['productName', 'productLink', 'orderId', 'amountPaid', 'expectedRefund', 'refundTimeline', 'agencyName', 'agencyNumber', 'liveReviewLink']
+        ['productName', 'productLink', 'orderId', 'amountPaid', 'expectedRefund', 'agencyName', 'agencyNumber', 'liveReviewLink', 'formFilledDate']
           .forEach(id => document.getElementById(id).value = '');
         document.getElementById('platform').value = 'Amazon';
         document.getElementById('reviewDays').value = 5;
+        document.getElementById('refundTimeline').value = 7;
         document.getElementById('purchaseDate').valueAsDate = new Date();
         switchView('form');
       }
@@ -650,7 +668,7 @@
         document.getElementById('formSubtext').innerText = 'Update any details below and click Save Changes.';
         document.getElementById('saveBtn').innerText = 'Save Changes';
 
-        ['editStatusFields', 'editLiveFields', 'editLiveLinkFields', 'editFormFilledFields', 'editRefundFields', 'cancelEditBtn']
+        ['editStatusFields', 'editLiveFields', 'editLiveLinkFields', 'editFormFilledFields', 'editFormDateFields', 'editRefundFields', 'cancelEditBtn']
           .forEach(id => document.getElementById(id).classList.remove('hidden'));
 
         document.getElementById('platform').value = order.platform || 'Amazon';
@@ -660,13 +678,14 @@
         document.getElementById('purchaseDate').value = order.purchaseDate;
         document.getElementById('amountPaid').value = order.amountPaid;
         document.getElementById('expectedRefund').value = order.expectedRefund;
-        document.getElementById('refundTimeline').value = order.refundTimeline;
+        document.getElementById('refundTimeline').value = parseRefundDays(order.refundTimeline);
         document.getElementById('agencyName').value = order.agencyName;
         document.getElementById('agencyNumber').value = order.agencyNumber;
         document.getElementById('reviewStatus').value = order.reviewStatus || 'Pending';
         document.getElementById('reviewLive').value = order.reviewLive || 'No';
         document.getElementById('liveReviewLink').value = order.liveReviewLink || '';
         document.getElementById('refundFormFilled').value = order.refundFormFilled || 'No';
+        document.getElementById('formFilledDate').value = order.formFilledDate || '';
         document.getElementById('refundStatus').value = order.refundStatus || 'Pending';
 
         if (order.purchaseDate && order.reviewDueDate) {
@@ -714,6 +733,7 @@
           reviewLive: document.getElementById('reviewLive').value,
           liveReviewLink: document.getElementById('liveReviewLink').value.trim(),
           refundFormFilled: document.getElementById('refundFormFilled').value,
+          formFilledDate: document.getElementById('formFilledDate').value,
           refundStatus: document.getElementById('refundStatus').value
         };
 
@@ -778,11 +798,25 @@
         callApi({ action: 'markReviewLive', rowIndex, liveLink: url });
       }
 
+      // Calculates Refund Due Date = Today + Refund Days when Refund Form is marked Filled
       function markFormFilled(rowIndex) {
         const order = allOrders.find(o => o.rowIndex === rowIndex);
-        if (order) order.refundFormFilled = 'Yes';
+        const todayStr = getTodayStr();
+        const refundDays = order ? parseRefundDays(order.refundTimeline) : 7;
+        const refundDueStr = addDaysToStr(todayStr, refundDays);
+
+        if (order) {
+          order.refundFormFilled = 'Yes';
+          order.formFilledDate = todayStr;
+          order.refundDueDate = refundDueStr;
+        }
         renderApp(allOrders);
-        callApi({ action: 'markRefundFormFilled', rowIndex });
+        callApi({
+          action: 'markRefundFormFilled',
+          rowIndex,
+          formFilledDate: todayStr,
+          refundDueDate: refundDueStr
+        });
       }
 
       function markRefund(rowIndex) {
@@ -817,16 +851,25 @@
         allOrders = orders;
         const today = new Date();
         today.setHours(0, 0, 0, 0);
-        const currentMonthPrefix = today.toISOString().slice(0, 7);
+        const currentMonthPrefix = getTodayStr().slice(0, 7);
 
-        let spent = 0, refunded = 0, pending = 0, dueSoon = 0;
+        let spent = 0, refunded = 0, pending = 0, urgentCount = 0;
 
         orders.forEach(o => {
+          // Count reviews due <= 2 days
           if (o.reviewStatus === 'Pending' && o.reviewDueDate) {
             const due = new Date(o.reviewDueDate);
             due.setHours(0, 0, 0, 0);
             const diff = Math.round((due - today) / (1000 * 60 * 60 * 24));
-            if (diff <= 2) dueSoon++;
+            if (diff <= 2) urgentCount++;
+          }
+
+          // Count refunds due today or overdue after form filled
+          if (o.refundStatus === 'Pending' && o.refundFormFilled === 'Yes' && o.refundDueDate) {
+            const rDue = new Date(o.refundDueDate);
+            rDue.setHours(0, 0, 0, 0);
+            const rDiff = Math.round((rDue - today) / (1000 * 60 * 60 * 24));
+            if (rDiff <= 0) urgentCount++;
           }
 
           if (currentPeriod === 'MONTH' && (!o.purchaseDate || !o.purchaseDate.startsWith(currentMonthPrefix))) return;
@@ -845,13 +888,13 @@
         document.getElementById('totalRefunded').innerText = '₹' + refunded;
         document.getElementById('pendingRefund').innerText = '₹' + pending;
         document.getElementById('netSpend').innerText = '₹' + netOutOfPocket;
-        document.getElementById('dueCount').innerText = dueSoon;
+        document.getElementById('dueCount').innerText = urgentCount;
 
         const reminderBox = document.getElementById('homeReminder');
-        if (dueSoon > 0) {
+        if (urgentCount > 0) {
           reminderBox.classList.remove('hidden');
           document.getElementById('homeReminderText').innerText =
-            `You have ${dueSoon} product(s) due for review today or within the next 2 days.`;
+            `You have ${urgentCount} review(s) or refund payout(s) due soon or overdue.`;
         } else {
           reminderBox.classList.add('hidden');
         }
@@ -903,11 +946,13 @@
           due.setHours(0, 0, 0, 0);
           const diff = Math.round((due - today) / (1000 * 60 * 60 * 24));
           const safeName = o.productName.replace(/'/g, "\\'");
+          const rDays = parseRefundDays(o.refundTimeline);
 
           let borderClass = '';
+
+          // Step 1: Review Status
           let step1Class = 'step-box';
           let step1Text = '';
-
           if (o.reviewStatus === 'Submitted') {
             step1Class += ' done';
             step1Text = '✓ 1. Reviewed';
@@ -927,16 +972,43 @@
             step1Text = `1. Due ${o.reviewDueDate}`;
           }
 
+          // Step 2: Live Link Status
           const step2Class = o.reviewLive === 'Yes' ? 'step-box done' : 'step-box';
           const step2Text = o.reviewLive === 'Yes' ? '✓ 2. Live' : '2. Not Live';
 
+          // Step 3: Form Filled Status
           const step3Class = o.refundFormFilled === 'Yes' ? 'step-box done' : 'step-box';
-          const step3Text = o.refundFormFilled === 'Yes' ? '✓ 3. Form Filled' : '3. Form Pending';
+          const step3Text = o.refundFormFilled === 'Yes'
+            ? `✓ 3. Form (${o.formFilledDate ? o.formFilledDate.slice(5) : 'Done'})`
+            : '3. Form Pending';
 
-          const step4Class = o.refundStatus === 'Received' ? 'step-box done' : 'step-box warn';
-          const step4Text = o.refundStatus === 'Received' ? '✓ 4. Refunded' : '4. Refund Pending';
+          // Step 4: Dynamic Refund Countdown (starts after Form Filled Date)
+          let step4Class = 'step-box';
+          let step4Text = '';
+          if (o.refundStatus === 'Received') {
+            step4Class += ' done';
+            step4Text = '✓ 4. Refunded';
+            borderClass = 'b-done';
+          } else if (o.refundFormFilled === 'Yes' && o.refundDueDate) {
+            const rDue = new Date(o.refundDueDate);
+            rDue.setHours(0, 0, 0, 0);
+            const rDiff = Math.round((rDue - today) / (1000 * 60 * 60 * 24));
 
-          if (o.refundStatus === 'Received') borderClass = 'b-done';
+            if (rDiff < 0) {
+              step4Class += ' urgent';
+              step4Text = `⚠️ Overdue (${Math.abs(rDiff)}d)`;
+              borderClass = 'b-urgent';
+            } else if (rDiff === 0) {
+              step4Class += ' urgent';
+              step4Text = '🔥 Refund Today';
+              borderClass = 'b-urgent';
+            } else {
+              step4Class += ' warn';
+              step4Text = `⏳ Due in ${rDiff}d (${o.refundDueDate.slice(5)})`;
+            }
+          } else {
+            step4Text = `4. +${rDays}d after form`;
+          }
 
           const platTag = o.platform ? `<span class="plat-tag">${o.platform}</span>` : '';
           const linkHtml = o.productLink ? `<a href="${o.productLink}" target="_blank" class="link-chip">Product ↗</a>` : '';
@@ -958,7 +1030,6 @@
 
           return `
             <div class="order-card ${borderClass}">
-              <!-- Top Header: Platform + Product Name + External Links -->
               <div class="oc-header">
                 <div class="oc-title-group">
                   ${platTag}
@@ -970,14 +1041,12 @@
                 </div>
               </div>
 
-              <!-- Sub-header: Order ID + Dates -->
               <div class="oc-subline">
                 <span class="oid-pill">#${o.orderId}</span>
                 <span>Purchased: <b>${o.purchaseDate}</b></span>
-                ${o.refundTimeline ? `<span>• Timeline: <b>${o.refundTimeline}</b></span>` : ''}
+                <span>• Payout: <b>${rDays}d after form</b></span>
               </div>
 
-              <!-- Structured 4-Column Financial & Agency Box -->
               <div class="oc-grid">
                 <div class="oc-cell">
                   <small>Amount Paid</small>
@@ -997,7 +1066,6 @@
                 </div>
               </div>
 
-              <!-- Unified 4-Stage Progress Pipeline -->
               <div class="pipeline">
                 <div class="${step1Class}">${step1Text}</div>
                 <div class="${step2Class}">${step2Text}</div>
@@ -1005,7 +1073,6 @@
                 <div class="${step4Class}">${step4Text}</div>
               </div>
 
-              <!-- Clean Action Bar -->
               <div class="card-actions">
                 ${nextStepBtn}
                 ${o.refundStatus === 'Pending' ? `<button class="act-btn act-refund" onclick="markRefund(${o.rowIndex})">💰 Refund Received</button>` : ''}
